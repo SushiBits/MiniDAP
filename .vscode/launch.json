@@ -18,7 +18,7 @@
             //"preLaunchCommands": ["monitor flash erase"]
         },
         {
-            "name": "Cortex Debug (CMSIS-DAP, F070 attach)",
+            "name": "Cortex Debug (CMSIS-DAP)",
             "type": "cortex-debug",
             "request": "launch",
             "servertype": "openocd",
@@ -29,8 +29,6 @@
             "preLaunchTask": "Build",
             "configFiles": ["interface/cmsis-dap.cfg"],
             "openOCDLaunchCommands": [
-                "cmsis-dap backend hid",
-                "cmsis-dap vid_pid 0x0002 0xda70",
                 "transport select swd",
                 "source [find target/stm32f0x.cfg]"
             ]
