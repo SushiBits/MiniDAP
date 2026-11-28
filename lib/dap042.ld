@@ -1,9 +1,9 @@
 /**
  * @file dap042.ld
  *
- * Linker script for dap042. The memory layout is not included here: the
- * device-specific map (stm32f042x4.ld for the 16 KiB production part,
- * stm32f042x6.ld for the 32 KiB development part) is passed as the first -T
+ * Linker script for MiniDAP. The memory layout is not included here: the
+ * device-specific map (stm32f042x4.ld for a 16 KiB part,
+ * stm32f042x6.ld for a 32 KiB part) is passed as the first -T
  * script so that MEMORY is defined before these SECTIONS are processed. See
  * MEMORY_LD in the Makefile.
  */

@@ -7,8 +7,8 @@ TARGETS := $(TARGET) $(TARGET_HEX) $(TARGET_BIN)
 BUILD_DIR := .build
 
 # Device memory map, linked before dap042.ld. Defaults to the 16 KiB part that
-# ships, so an over-size build fails here instead of on the production units.
-# Use `make MEMORY_LD=stm32f042x6` for the 32 KiB development board.
+# is fitted on the schematic, so an over-size build fails at link time.
+# Use `make MEMORY_LD=stm32f042x6` for a 32 KiB part.
 MEMORY_LD ?= stm32f042x4
 
 ARCH := arm-none-eabi-
@@ -41,7 +41,7 @@ WARNFLAGS := -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unuse
 GENFLAGS := -ffunction-sections -fdata-sections
 DEPFLAGS := -MMD -MP
 
-CPPFLAGS := $(addprefix -I, $(HEADER_PATHS)) -DSTM32F042x6 -DHSE_VALUE=12000000
+CPPFLAGS := $(addprefix -I, $(HEADER_PATHS)) -DSTM32F042x6 -DHSE_VALUE=8000000
 CFLAGS := $(CPUFLAGS) -std=gnu17 $(DEPFLAGS) $(GENFLAGS) $(OPTFLAGS) $(WARNFLAGS)
 CXXFLAGS := $(CPUFLAGS) -std=gnu++17 $(DEPFLAGS) $(GENFLAGS) $(OPTFLAGS) $(WARNFLAGS)
 ASFLAGS := $(CPUFLAGS) $(DEPFLAGS) $(GENFLAGS) $(OPTFLAGS) $(WARNFLAGS)

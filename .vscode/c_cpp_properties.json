@@ -11,7 +11,7 @@
             ],
             "defines": [
                 "STM32F042x6",
-                "HSE_VALUE=12000000",
+                "HSE_VALUE=8000000",
                 "__OPTIMIZE__"
             ],
             "compilerPath": "C:\\Program Files (x86)\\Arm GNU Toolchain arm-none-eabi\\13.2 Rel1\\bin\\arm-none-eabi-gcc.exe",

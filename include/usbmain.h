@@ -1,7 +1,7 @@
 /**
  * @file usbmain.h
  * 
- * Main header for USB on dap042.
+ * Main header for USB on MiniDAP.
  */
 
 #ifndef _USBMAIN_H_

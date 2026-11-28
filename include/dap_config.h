@@ -30,16 +30,12 @@
 // Attribute to use for performance-critical functions
 #define DAP_CONFIG_PERFORMANCE_ATTR
 
-// A value at which dap_clock_test() produces 1 kHz output on the SWCLK pin.
-// Measured on hardware with a logic analyser at -Og; not derived. Changes to
-// the delay loop, the optimisation level or SystemCoreClock invalidate it.
+// Inherited calibration from the embedded probe at -Og. Re-measure on MiniDAP
+// after changes to the board, delay loop, optimisation level or core clock.
 #define DAP_CONFIG_DELAY_CONSTANT      6000
 
-// A threshold for switching to fast clock (no added delays)
-// This is the frequency produced by dap_clock_test(1) on the SWCLK pin, also
-// measured on hardware. Set it to the measured ceiling, never above it: the
-// no-delay path then reports a clock the loop cannot sustain, and the resulting
-// SWD ACK failures look like a target fault.
+// Inherited threshold for switching to the no-delay clock path. Verify the
+// actual ceiling on MiniDAP before relying on its reported clock rates.
 #define DAP_CONFIG_FAST_CLOCK          1800000
 
 /*- Prototypes --------------------------------------------------------------*/
@@ -102,15 +98,20 @@
 
 /**
  * @name SWD/JTAG pin assignments
- * Target debug port connections of the SUSHiBITS One Pro, as packed pin
- * numbers.
+ * MCU-side connections to the MiniDAP level shifter and reset transistor,
+ * as packed pin numbers. Direction outputs select MCU-to-target when high.
  * @{
  */
+#define PIN_DCK 0x01   ///< SWCLK/TCK direction, PA1.
+#define PIN_DMS 0x00   ///< SWDIO/TMS direction, PA0.
+#define PIN_DDI 0x03   ///< TDI direction, PA3.
+#define PIN_DDO 0x02   ///< TDO direction, PA2.
 #define PIN_TCK 0x05   ///< SWCLK/TCK, PA5.
 #define PIN_TMS 0x04   ///< SWDIO/TMS, PA4.
 #define PIN_TDI 0x07   ///< TDI, PA7.
 #define PIN_TDO 0x06   ///< TDO, PA6.
-#define PIN_NSRST 0x11 ///< nRESET, PB1.
+#define PIN_NSRST 0x11 ///< Inverted nRESET control, PB1.
+#define PIN_LED 0x18   ///< Onboard LED, PB8.
 /** @} */
 
 /**
@@ -142,8 +143,8 @@ static inline void DAP_CONFIG_TDO_write(int value) { digitalWrite(PIN_TDO, value
 //-----------------------------------------------------------------------------
 static inline void DAP_CONFIG_nTRST_write(int value) {}
 
-//-----------------------------------------------------------------------------
-static inline void DAP_CONFIG_nRESET_write(int value) { digitalWrite(PIN_NSRST, value); }
+// The transistor inverts PB1: a high control level asserts target nRESET.
+static inline void DAP_CONFIG_nRESET_write(int value) { digitalWrite(PIN_NSRST, !value); }
 
 //-----------------------------------------------------------------------------
 static inline int DAP_CONFIG_SWCLK_TCK_read(void) { return digitalRead(PIN_TCK); }
@@ -160,8 +161,8 @@ static inline int DAP_CONFIG_TDI_read(void) { return digitalRead(PIN_TDI); }
 //-----------------------------------------------------------------------------
 static inline int DAP_CONFIG_nTRST_read(void) { return 1; }
 
-//-----------------------------------------------------------------------------
-static inline int DAP_CONFIG_nRESET_read(void) { return digitalRead(PIN_NSRST); }
+// This reads the control pin, not the target-side nRESET voltage.
+static inline int DAP_CONFIG_nRESET_read(void) { return !digitalRead(PIN_NSRST); }
 
 //-----------------------------------------------------------------------------
 static inline void DAP_CONFIG_SWCLK_TCK_set(void) { digitalWrite(PIN_TCK, 1); }
@@ -169,40 +170,53 @@ static inline void DAP_CONFIG_SWCLK_TCK_set(void) { digitalWrite(PIN_TCK, 1); }
 //-----------------------------------------------------------------------------
 static inline void DAP_CONFIG_SWCLK_TCK_clr(void) { digitalWrite(PIN_TCK, 0); }
 
-//-----------------------------------------------------------------------------
-static inline void DAP_CONFIG_SWDIO_TMS_in(void) { pinMode(PIN_TMS, INPUT); }
+// Turn SWDIO around on both sides of the level shifter.
+static inline void DAP_CONFIG_SWDIO_TMS_in(void) { pinMode(PIN_TMS, INPUT); digitalWrite(PIN_DMS, 0); }
 
 //-----------------------------------------------------------------------------
-static inline void DAP_CONFIG_SWDIO_TMS_out(void) { pinMode(PIN_TMS, OUTPUT); }
+static inline void DAP_CONFIG_SWDIO_TMS_out(void) { digitalWrite(PIN_DMS, 1); pinMode(PIN_TMS, OUTPUT); }
 
 //-----------------------------------------------------------------------------
 static inline void DAP_CONFIG_DISCONNECT(void);
 static inline void DAP_CONFIG_SETUP(void) {
-  GPIOA->OSPEEDR |= 0x0000FF00; // High speed on TMS, TCK, TDI and TDO
+  GPIOA->OSPEEDR |= 0x0000FFFF; // High speed on TMS, TCK, TDI and TDO and the DIR pins
   MODIFY_REG(GPIOA->PUPDR, 0x00000300, 0x00000100); // TMS pull-up
   GPIOB->OSPEEDR |= 0x0000000C; // High speed on nSRST
-  GPIOB->OTYPER |= 0x0002; // nSRST OD
-  // (There is an onboard 10k PU AND an internal PU in taget chip, so no need to tri-plicate that.)
+  //GPIOB->OTYPER |= 0x0002; // Open-drain transistor control
+  pinMode(PIN_DMS, OUTPUT);
+  pinMode(PIN_DCK, OUTPUT);
+  pinMode(PIN_DDI, OUTPUT);
+  pinMode(PIN_DDO, OUTPUT);
+  pinMode(PIN_NSRST, OUTPUT);
+#ifdef PIN_LED
+  pinMode(PIN_LED, OUTPUT);
+#endif
   DAP_CONFIG_DISCONNECT();
 }
 
-//-----------------------------------------------------------------------------
+// Stop driving the shifter from the MCU; reset control remains configured.
 static inline void DAP_CONFIG_DISCONNECT(void) {
   pinMode(PIN_TMS, INPUT);
   pinMode(PIN_TCK, INPUT);
   pinMode(PIN_TDI, INPUT);
   pinMode(PIN_TDO, INPUT);
-  pinMode(PIN_NSRST, INPUT);
+  digitalWrite(PIN_DCK, 0);
+  digitalWrite(PIN_DMS, 0);
+  digitalWrite(PIN_DDO, 0);
+  digitalWrite(PIN_DDI, 0);
 }
 
 //-----------------------------------------------------------------------------
 static inline void DAP_CONFIG_CONNECT_SWD(void) {
   digitalWrite(PIN_TMS, 1);     /* level first: no glitch on the mode switch */
   digitalWrite(PIN_TCK, 1);
-  digitalWrite(PIN_NSRST, 1);
+  digitalWrite(PIN_NSRST, 0);
+  digitalWrite(PIN_DCK, 1);
+  digitalWrite(PIN_DMS, 1);
+  digitalWrite(PIN_DDO, 0);
+  digitalWrite(PIN_DDI, 0);
   pinMode(PIN_TMS, OUTPUT);
   pinMode(PIN_TCK, OUTPUT);
-  pinMode(PIN_NSRST, OUTPUT);
   pinMode(PIN_TDI, INPUT);      /* JTAG-only signals idle high-Z under SWD */
   pinMode(PIN_TDO, INPUT);
 }
@@ -211,11 +225,16 @@ static inline void DAP_CONFIG_CONNECT_SWD(void) {
 static inline void DAP_CONFIG_CONNECT_JTAG(void) {
   DAP_CONFIG_CONNECT_SWD();
   digitalWrite(PIN_TDI, 1);
+  digitalWrite(PIN_DDI, 1);
   pinMode(PIN_TDI, OUTPUT);
 }
 
 //-----------------------------------------------------------------------------
-static inline void DAP_CONFIG_LED(int index, int state) {}
+static inline void DAP_CONFIG_LED(int index, int state) {
+#ifdef PIN_LED
+  if (index == 0) digitalWrite(PIN_LED, state);
+#endif
+}
 
 //-----------------------------------------------------------------------------
 __attribute__((always_inline))

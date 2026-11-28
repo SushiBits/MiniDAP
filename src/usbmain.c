@@ -13,7 +13,6 @@
 #include "stm32f0xx_it.h"
 #include "usb.h"
 
-#include "usbcdc.h"
 #include "usbhid.h"
 
 usbd_device udev;
@@ -56,9 +55,6 @@ static usbd_respond usb_control(usbd_device *dev, usbd_ctlreq *req, usbd_rqc_cal
         switch (req->wIndex) {
         case USB_HID_IF:
             return hid_control(dev, req, callback);
-        case USB_CDC_IF:
-        case USB_CDC_DATA_IF: 
-            return cdc_control(dev, req, callback);
         default:
             return usbd_fail;
         }
@@ -71,12 +67,6 @@ static void usb_teardown(usbd_device *dev) {
     usbd_ep_deconfig(dev, USB_HID_TX_EP);
     usbd_reg_endpoint(dev, USB_HID_RX_EP, NULL);
     usbd_reg_endpoint(dev, USB_HID_TX_EP, NULL);
-    usbd_ep_deconfig(dev, USB_CDC_SB_EP);
-    usbd_reg_endpoint(dev, USB_CDC_SB_EP, NULL);
-    usbd_ep_deconfig(dev, USB_CDC_TX_EP);
-    usbd_ep_deconfig(dev, USB_CDC_RX_EP);
-    usbd_reg_endpoint(dev, USB_CDC_TX_EP, NULL);
-    usbd_reg_endpoint(dev, USB_CDC_RX_EP, NULL);
 }
 
 static usbd_respond usb_setconf(usbd_device *dev, uint8_t cfg) {
@@ -85,24 +75,15 @@ static usbd_respond usb_setconf(usbd_device *dev, uint8_t cfg) {
     case 0:
         /* deconfiguring device */
         hid_deinit();
-        cdc_deinit();
         return usbd_ack;
     case 1:
         /* configuring device */
-        cdc_init();
         hid_init();
         usbd_ep_config(dev, USB_HID_RX_EP, USB_EPTYPE_INTERRUPT, USB_EPD_SIZE);
         usbd_ep_config(dev, USB_HID_TX_EP, USB_EPTYPE_INTERRUPT, USB_EPD_SIZE);
         usbd_reg_endpoint(dev, USB_HID_RX_EP, hid_data_xfer);
         usbd_reg_endpoint(dev, USB_HID_TX_EP, hid_data_xfer);
         usbd_ep_write(dev, USB_HID_TX_EP, 0, 0);
-        usbd_ep_config(dev, USB_CDC_RX_EP, USB_EPTYPE_BULK /*| USB_EPTYPE_DBLBUF*/, USB_EPD_SIZE);
-        usbd_ep_config(dev, USB_CDC_TX_EP, USB_EPTYPE_BULK /*| USB_EPTYPE_DBLBUF*/, USB_EPD_SIZE);
-        usbd_ep_config(dev, USB_CDC_SB_EP, USB_EPTYPE_INTERRUPT, USB_EPC_SIZE);
-        usbd_reg_endpoint(dev, USB_CDC_RX_EP, cdc_data_xfer);
-        usbd_reg_endpoint(dev, USB_CDC_TX_EP, cdc_data_xfer);
-        usbd_reg_endpoint(dev, USB_CDC_SB_EP, cdc_ctrl_xfer);
-        usbd_ep_write(dev, USB_CDC_TX_EP, 0, 0);
         return usbd_ack;
     default:
         return usbd_fail;

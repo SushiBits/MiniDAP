@@ -1,7 +1,7 @@
 /**
  * @file main.c
  * 
- * Main entry point of dap042
+ * Main entry point of MiniDAP.
  */
 
 #include "stm32f0xx.h"
@@ -14,17 +14,17 @@
 
 void SystemInit(void) {
     // Set up HSE
-    // HSE is a 12 MHz crystal. Use a crystal here, not a ceramic resonator:
+    // HSE is a 8 MHz crystal. Use a crystal here, not a ceramic resonator:
     // USB full-speed needs the 48 MHz clock within +/-0.25% including drift,
     // and a resonator that misses it fails as CRC errors on every packet
     // rather than as a clean fault.
-    RCC->CR |= RCC_CR_HSEON; // HSE = 12MHz.
+    RCC->CR |= RCC_CR_HSEON; // HSE = 8 MHz.
     while (!(RCC->CR & RCC_CR_HSERDY));
 
     // Set up PLL
-    MODIFY_REG(RCC->CFGR, RCC_CFGR_PLLSRC_Msk, RCC_CFGR_PLLSRC_HSE_PREDIV); // PLLCLK = 12MHz...
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_PLLSRC_Msk, RCC_CFGR_PLLSRC_HSE_PREDIV); // PLLCLK = 8MHz...
     RCC->CFGR2 = RCC_CFGR2_PREDIV_DIV1; // ... / 1...
-    MODIFY_REG(RCC->CFGR, RCC_CFGR_PLLMUL_Msk, RCC_CFGR_PLLMUL4); // ... * 4 = 48MHz
+    MODIFY_REG(RCC->CFGR, RCC_CFGR_PLLMUL_Msk, RCC_CFGR_PLLMUL6); // ... * 6 = 48MHz
     RCC->CR |= RCC_CR_PLLON;
     while (!(RCC->CR & RCC_CR_PLLRDY));
 
