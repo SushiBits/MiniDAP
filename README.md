@@ -17,11 +17,11 @@ The [schematic](hardware/MiniDAP.kicad_sch) and
 
 | Item | Configuration |
 |---|---|
-| MCU | STM32F042F4, 16 KiB flash (schematic) |
+| MCU | STM32F070F6, 32 KiB flash and 6 KiB SRAM |
 | Clock | 8 MHz crystal, PLL x6 = 48 MHz; USB clock from PLL |
 | USB | `0x0002:0xDA70`, product string `MiniDAP CMSIS-DAP` |
 | Target connector | 10-pin ARM Cortex debug connector, SWD or JTAG |
-| Level translation | SN74LVC4T774; target-side supply connected to VTref |
+| Level translation | AiP74LVC4T774; target-side supply connected to VTref |
 | Target reset | Inverting transistor, driven by PB1 |
 
 The USB vendor ID is a legacy ID and is not assigned to this project by the
@@ -42,7 +42,9 @@ nTRST and SWO are not implemented.
 | PA4 / PA5 | SWDIO/TMS and SWCLK/TCK |
 | PA6 / PA7 | TDO and TDI |
 | PB1 | Inverted nRESET control |
-| PB8 | Onboard LED, controlled by CMSIS-DAP host status |
+
+The schematic shows an STM32F042F4 and a PB8 status LED; on the STM32F070F6
+board that pin is BOOT0, so the firmware does not drive the LED.
 
 ## Building
 
@@ -54,16 +56,10 @@ git submodule update --init --recursive
 make
 ```
 
-The default `stm32f042x4` memory map limits the image to the schematic's
-16 KiB part. To build for a 32 KiB STM32F042F6 instead, use
-`make MEMORY_LD=stm32f042x6`. For an STM32F070F6, use
-`make DEVICE=STM32F070x6`; this selects its 32 KiB flash and 6 KiB SRAM
-memory map and the existing STM32 USB backend. The F070 variant has not yet
-been verified on hardware.
-
-When switching devices or build options, clean first: make does not track
-changes to command-line flags. The ELF is `dap042.elf` for both variants;
-`make hex`, `make bin`, `make size`, and
+This branch builds for the STM32F070F6 using its 32 KiB flash and 6 KiB SRAM
+memory map and the existing STM32 USB backend. Clean first after changing build
+options: make does not track changes to command-line flags. The ELF is
+`dap042.elf`; `make hex`, `make bin`, `make size`, and
 `make clean` are also available. `make distclean` additionally removes the
 generated handler headers.
 
@@ -96,7 +92,8 @@ the target are separate and may alter its state.
 - Timing constants were inherited from the embedded probe's `-Og` calibration,
   not verified for this board. Measure SWCLK/TCK on MiniDAP before relying on
   reported rates, especially after hardware, clock, compiler, or optimization
-  changes. Communication at 1 MHz has been checked with an AT32F403A.
+  changes. SWD and JTAG reads have been checked with an AT32F403A at requested
+  adapter speeds of 100, 500, and 1000 kHz.
 - `DAP_TransferBlock` is limited by the report size (15 words read, 14
   written). `DAP_JTAG_IDCODE` is unreliable on multi-TAP chains; hosts can
   use `DAP_JTAG_Sequence` instead. A wedged command requires a probe replug.

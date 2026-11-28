@@ -111,7 +111,7 @@
 #define PIN_TDI 0x07   ///< TDI, PA7.
 #define PIN_TDO 0x06   ///< TDO, PA6.
 #define PIN_NSRST 0x11 ///< Inverted nRESET control, PB1.
-#define PIN_LED 0x18   ///< Onboard LED, PB8.
+// The F070F6 has BOOT0 in place of PB8; no status LED is configured.
 /** @} */
 
 /**
