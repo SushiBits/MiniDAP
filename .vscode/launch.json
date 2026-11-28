@@ -7,15 +7,33 @@
             "request": "launch",
             "servertype": "jlink",
             "executable": "${workspaceFolder}/dap042.elf",
-            "device": "STM32F042F6",
+            "device": "STM32F070F6",
             "interface": "swd",
-            "svdFile": "${workspaceFolder}/contrib/platform/share/STM32F042x.svd",
+            "svdFile": "${workspaceFolder}/contrib/platform/share/STM32F0xx.svd",
             "ipAddress": "jlink.maxchan.xyz",
             //"runToEntryPoint": "main",
             "preLaunchTask": "Build",
             "serverpath": "C:\\Program Files\\SEGGER\\Jlink\\JLinkGDBServerCL.exe",
             "serverArgs": ["-reset_type", "2"],
             //"preLaunchCommands": ["monitor flash erase"]
+        },
+        {
+            "name": "Cortex Debug (CMSIS-DAP, F070 attach)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "openocd",
+            "executable": "${workspaceFolder}/dap042.elf",
+            "svdFile": "${workspaceFolder}/contrib/platform/share/STM32F0xx.svd",
+            "serverpath": "C:\\Tools\\Embedded\\bin\\openocd.exe",
+            "armToolchainPath": "C:\\Tools\\Embedded\\bin",
+            "preLaunchTask": "Build",
+            "configFiles": ["interface/cmsis-dap.cfg"],
+            "openOCDLaunchCommands": [
+                "cmsis-dap backend hid",
+                "cmsis-dap vid_pid 0x0002 0xda70",
+                "transport select swd",
+                "source [find target/stm32f0x.cfg]"
+            ]
         }
     ]
 }

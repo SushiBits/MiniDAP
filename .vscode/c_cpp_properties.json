@@ -10,7 +10,7 @@
                 "${workspaceFolder}/contrib/cmsis/CMSIS/Core/Include"
             ],
             "defines": [
-                "STM32F042x6",
+                "STM32F070x6",
                 "HSE_VALUE=8000000",
                 "__OPTIMIZE__"
             ],
