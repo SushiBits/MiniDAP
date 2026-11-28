@@ -72,7 +72,7 @@ static const struct usb_config {
         .bConfigurationValue    = 1,
         .iConfiguration         = NO_DESCRIPTOR,
         .bmAttributes           = USB_CFG_ATTR_RESERVED | USB_CFG_ATTR_SELFPOWERED,
-        .bMaxPower              = USB_CFG_POWER_MA(500),
+        .bMaxPower              = USB_CFG_POWER_MA(200),
     },
     .hid = {
         .bLength                = sizeof(struct usb_interface_descriptor),
