@@ -56,9 +56,14 @@ make
 
 The default `stm32f042x4` memory map limits the image to the schematic's
 16 KiB part. To build for a 32 KiB STM32F042F6 instead, use
-`make MEMORY_LD=stm32f042x6`. If changing build options, clean or use a
-fresh build directory first: make does not track changes to command-line
-flags. The ELF is `dap042.elf`; `make hex`, `make bin`, `make size`, and
+`make MEMORY_LD=stm32f042x6`. For an STM32F070F6, use
+`make DEVICE=STM32F070x6`; this selects its 32 KiB flash and 6 KiB SRAM
+memory map and the existing STM32 USB backend. The F070 variant has not yet
+been verified on hardware.
+
+When switching devices or build options, clean first: make does not track
+changes to command-line flags. The ELF is `dap042.elf` for both variants;
+`make hex`, `make bin`, `make size`, and
 `make clean` are also available. `make distclean` additionally removes the
 generated handler headers.
 
