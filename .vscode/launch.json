@@ -16,6 +16,22 @@
             "serverpath": "C:\\Program Files\\SEGGER\\Jlink\\JLinkGDBServerCL.exe",
             "serverArgs": ["-reset_type", "2"],
             //"preLaunchCommands": ["monitor flash erase"]
+        },
+        {
+            "name": "Cortex Debug (CMSIS-DAP)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "openocd",
+            "executable": "${workspaceFolder}/dap042.elf",
+            "svdFile": "${workspaceFolder}/contrib/platform/share/STM32F042x.svd",
+            "serverpath": "C:\\Tools\\Embedded\\bin\\openocd.exe",
+            "armToolchainPath": "C:\\Tools\\Embedded\\bin",
+            "preLaunchTask": "Build",
+            "configFiles": ["interface/cmsis-dap.cfg"],
+            "openOCDLaunchCommands": [
+                "transport select swd",
+                "source [find target/stm32f0x.cfg]"
+            ]
         }
     ]
 }
