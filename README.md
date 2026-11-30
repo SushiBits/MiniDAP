@@ -76,6 +76,13 @@ flags. The ELF is `dap042.elf`; `make hex`, `make bin`, `make size`, and
 `make clean` are also available. `make distclean` additionally removes the
 generated handler headers.
 
+## Tests
+
+The experimental scripts in [tests](tests/README.md) include CMSIS-DAP
+boundary cases and target-dependent diagnostics. Hardware tests are opt-in:
+disconnect any target before running the probe boundary cases, and review the
+instructions and warnings before running target diagnostics.
+
 ## OpenOCD
 
 Select the HID backend and the probe's VID/PID. For example, with an
