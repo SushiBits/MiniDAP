@@ -26,8 +26,9 @@ These are probe MCU options, not debug target chips.
 
 ## Hardware
 
-The [schematic](hardware/MiniDAP.kicad_sch) and
-[PDF](hardware/MiniDAP.pdf) describe the board.
+The [schematic](hardware/MiniDAP.kicad_sch) describes the current board.
+PDF schematics for earlier revisions are available for
+[r1p0](hardware/MiniDAP-r1p0.pdf) and [r1p2](hardware/MiniDAP-r1p2.pdf).
 
 | Item | Configuration |
 |---|---|
