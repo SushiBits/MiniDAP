@@ -10,6 +10,20 @@ The probe exposes a single HID interface with 64-byte reports (CMSIS-DAP v1
 USB transport); its CMSIS-DAP protocol version string is `2.0.0`. It does not
 provide a CMSIS-DAP v2 bulk interface, CDC serial port, or SWO trace.
 
+## Supported chips
+
+These are probe MCU options, not debug target chips.
+
+| Probe MCU | Status |
+|---|---|
+| STM32F042F4P6 | Supported on `main` |
+| STM32F042F6P6 | Supported on `main` |
+| STM32F070F6P6 | Supported on [`feature/stm32f070`](https://github.com/SushiBits/MiniDAP/tree/feature/stm32f070) |
+| AT32F425F8P7 | Upcoming |
+| MM32L073TW | Upcoming |
+| FCM32F042F6P6 | Upcoming |
+| CH32V203F8P6 | Upcoming |
+
 ## Hardware
 
 The [schematic](hardware/MiniDAP.kicad_sch) and
