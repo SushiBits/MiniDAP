@@ -11,6 +11,10 @@
 # Prerequisites
 *.d
 
+# Python bytecode
+__pycache__/
+*.py[cod]
+
 # Object files
 *.o
 *.ko
