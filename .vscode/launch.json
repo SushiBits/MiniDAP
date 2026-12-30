@@ -7,9 +7,9 @@
             "request": "launch",
             "servertype": "jlink",
             "executable": "${workspaceFolder}/dap042.elf",
-            "device": "STM32F042F6",
+            "device": "FCM32F042F6",
             "interface": "swd",
-            "svdFile": "${workspaceFolder}/contrib/platform/share/STM32F042x.svd",
+            "svdFile": "${workspaceFolder}/contrib/platform/share/FCM32F042.svd",
             "ipAddress": "jlink.maxchan.xyz",
             //"runToEntryPoint": "main",
             "preLaunchTask": "Build",
@@ -17,21 +17,5 @@
             "serverArgs": ["-reset_type", "2"],
             //"preLaunchCommands": ["monitor flash erase"]
         },
-        {
-            "name": "Cortex Debug (CMSIS-DAP)",
-            "type": "cortex-debug",
-            "request": "launch",
-            "servertype": "openocd",
-            "executable": "${workspaceFolder}/dap042.elf",
-            "svdFile": "${workspaceFolder}/contrib/platform/share/STM32F042x.svd",
-            "serverpath": "C:\\Tools\\Embedded\\bin\\openocd.exe",
-            "armToolchainPath": "C:\\Tools\\Embedded\\bin",
-            "preLaunchTask": "Build",
-            "configFiles": ["interface/cmsis-dap.cfg"],
-            "openOCDLaunchCommands": [
-                "transport select swd",
-                "source [find target/stm32f0x.cfg]"
-            ]
-        }
     ]
 }
