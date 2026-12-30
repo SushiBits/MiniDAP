@@ -51,6 +51,7 @@ __pycache__/
 *.hex
 *.ihx
 *.bin
+*.dfu
 
 # Debug files
 *.dSYM/
@@ -115,7 +116,7 @@ fp-info-cache
 *.kicad_prl
 
 # Auto-generated platform headers and handlers
-contrib/platform/include/stm32f0??x?_handlers.h
+contrib/platform/include/fcm32f0xx_handlers.h
 
 .build/
 *.log

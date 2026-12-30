@@ -7,7 +7,7 @@
 #ifndef _USBHID_H_
 #define _USBHID_H_
 
-#include "stm32f0xx.h"
+#include "fcm32f0xx.h"
 #include "usb.h"
 #include <stdbool.h>
 #include <sys/cdefs.h>

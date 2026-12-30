@@ -1,15 +1,10 @@
 #!/usr/bin/make -F
 TARGET := dap042.elf
-TARGET_HEX := $(TARGET:.elf=.ihx)
+TARGET_HEX := $(TARGET:.elf=.hex)
 TARGET_BIN := $(TARGET:.elf=.bin)
 TARGETS := $(TARGET) $(TARGET_HEX) $(TARGET_BIN)
 
 BUILD_DIR := .build
-
-# Device memory map, linked before dap042.ld. Defaults to the 16 KiB part that
-# is fitted on the schematic, so an over-size build fails at link time.
-# Use `make MEMORY_LD=stm32f042x6` for a 32 KiB part.
-MEMORY_LD ?= stm32f042x4
 
 ARCH := arm-none-eabi-
 CC := $(ARCH)gcc
@@ -21,7 +16,7 @@ CXXLD := $(CXX)
 OBJCOPY := $(ARCH)objcopy
 SIZE := $(ARCH)size
 
-GENHDRS := $(patsubst %.h,%_handlers.h,$(wildcard contrib/platform/include/stm32f0??x?.h))
+GENHDRS := $(patsubst %.h,%_handlers.h,$(wildcard contrib/platform/include/fcm32f0xx.h))
 
 SRC_PATHS := src contrib/libusb_stm32/src contrib/platform/src
 HEADER_PATHS := include contrib/libusb_stm32/inc contrib/platform/include contrib/cmsis/CMSIS/Core/Include
@@ -41,11 +36,11 @@ WARNFLAGS := -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unuse
 GENFLAGS := -ffunction-sections -fdata-sections
 DEPFLAGS := -MMD -MP
 
-CPPFLAGS := $(addprefix -I, $(HEADER_PATHS)) -DSTM32F042x6 -DHSE_VALUE=8000000
+CPPFLAGS := $(addprefix -I, $(HEADER_PATHS)) -DFCM32F042x6 -DHSE_VALUE=8000000
 CFLAGS := $(CPUFLAGS) -std=gnu17 $(DEPFLAGS) $(GENFLAGS) $(OPTFLAGS) $(WARNFLAGS)
 CXXFLAGS := $(CPUFLAGS) -std=gnu++17 $(DEPFLAGS) $(GENFLAGS) $(OPTFLAGS) $(WARNFLAGS)
 ASFLAGS := $(CPUFLAGS) $(DEPFLAGS) $(GENFLAGS) $(OPTFLAGS) $(WARNFLAGS)
-LDFLAGS := $(CPUFLAGS) $(addprefix -L, $(LIB_PATHS)) -Wl,-T$(MEMORY_LD).ld -Wl,-Tdap042.ld -Wl,--gc-sections # Platform code include a linker script fragment.
+LDFLAGS := $(CPUFLAGS) $(addprefix -L, $(LIB_PATHS)) -Wl,-Tfcm32f042x6.ld -Wl,-Tcortex-m.ld -Wl,--gc-sections # Platform code include a linker script fragment.
 
 all: headers $(TARGET)
 hex: $(TARGET_HEX)
@@ -86,7 +81,7 @@ $(BUILD_DIR)/%.s.o: %.s $(GENHDRS)
 $(TARGET): $(OBJS) $(LD_FILES)
 	$(if $(CXX_FILES),$(CXXLD),$(CCLD)) $(LDFLAGS) $(OBJS) $(LIBS) -o $(TARGET)
 
-%.ihx: %.elf
+%.hex: %.elf
 	$(OBJCOPY) -O ihex $< $@
 
 %.bin: %.elf

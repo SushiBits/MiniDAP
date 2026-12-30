@@ -8,7 +8,7 @@
 #define _USBMAIN_H_
 
 #include <sys/cdefs.h>
-#include "stm32f0xx.h"
+#include "fcm32f0xx.h"
 #include "usb.h"
 
 __BEGIN_DECLS

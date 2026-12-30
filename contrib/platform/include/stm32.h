@@ -7,7 +7,7 @@
 #ifndef _STM32_H_
 #define _STM32_H_
 
-#include "stm32f0xx.h"
+#include "fcm32f0xx.h"
 
 /* modify bitfield */
 #define _BMD(reg, msk, val)     (reg) = (((reg) & ~(msk)) | (val))

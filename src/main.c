@@ -4,7 +4,7 @@
  * Main entry point of MiniDAP.
  */
 
-#include "stm32f0xx.h"
+#include "fcm32f0xx.h"
 
 #include "usbmain.h"
 #include "usbhid.h"
@@ -40,7 +40,7 @@ void SystemInit(void) {
     RCC->AHBENR |= RCC_AHBENR_GPIOAEN | RCC_AHBENR_GPIOBEN;
     RCC->APB2ENR |= RCC_APB2ENR_SYSCFGCOMPEN;
     MODIFY_REG(RCC->CFGR3, RCC_CFGR3_USBSW_Msk, RCC_CFGR3_USBSW_PLLCLK); // USB clock = PLLCLK
-    SYSCFG->CFGR1 |= SYSCFG_CFGR1_PA11_PA12_RMP; // USB_DM/USB_DP on PA11/PA12.
+    //SYSCFG->CFGR1 |= SYSCFG_CFGR1_PA11_PA12_RMP; // USB_DM/USB_DP on PA11/PA12.
 }
 
 int main(void) {

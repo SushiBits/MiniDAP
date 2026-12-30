@@ -9,8 +9,8 @@
 #include "usbmain.h"
 #include "usbdefs.h"
 
-#include "stm32f0xx.h"
-#include "stm32f0xx_it.h"
+#include "fcm32f0xx.h"
+#include "fcm32f0xx_it.h"
 #include "usb.h"
 
 #include "usbhid.h"
